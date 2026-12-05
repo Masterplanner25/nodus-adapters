@@ -41,19 +41,18 @@ That editable install was made from an earlier `pyproject.toml` that also declar
 `nodus-http` and `nodus-events`, so `pip show nodus-adapter-base` still lists them. The
 metadata is stale; the code it loads is this checkout.
 
-## Know this before relying on `connect()` (checked 2026-12-05)
+## `connect()` and `ConnectionManager` (#2, fixed 2026-12-05)
 
-- **`connect()` can return without connecting or raising.** It loops over
-  `_RECONNECT_BACKOFF[:max_reconnect_attempts]` (five delays, `[1, 5, 30, 60, 300]`) and
-  raises only on attempt `max_reconnect_attempts - 1`. With `max_reconnect_attempts=0`
-  the loop never runs; with more than 5 it stops after five failures without reaching
-  that attempt. Either way it returns normally with the adapter not connected, and
-  `ConnectionManager.start_all()` then reports that channel `True`.
-- **Nothing in `ConnectionManager` is concurrent.** `start_all()`'s docstring and the
-  CHANGELOG say `start_all()` and `health_check_all()` run "concurrently"; both await
-  each adapter in turn, so one slow `connect()` delays every adapter after it.
-- A full failing `connect()` at the default 5 attempts sleeps 1 + 5 + 30 + 60 s before
-  raising. A test that drives it must patch `asyncio.sleep`.
+- **`connect()` connects or raises.** It makes exactly `max_reconnect_attempts`
+  attempts, waiting `_RECONNECT_BACKOFF[min(attempt, 4)]` between them, and re-raises the
+  last error. `max_reconnect_attempts < 1` is a `ValueError` at construction. Until #2 it
+  iterated over the sliced backoff table, so 0 attempts or more than 5 returned normally
+  without connecting, and `start_all()` reported the channel `True`.
+- **`start_all()` and `health_check_all()` are concurrent** (`asyncio.gather`); they used
+  to await each adapter in turn despite saying otherwise.
+- A failing `connect()` at the default 5 attempts sleeps 1 + 5 + 30 + 60 s before
+  raising. A test that drives it must patch `asyncio.sleep`; the `slept` fixture in
+  `base/tests/test_connect_contract.py` does, and records the delays.
 
 ## Docs that are wrong today
 

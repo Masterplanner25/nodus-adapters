@@ -6,7 +6,7 @@ import logging
 from abc import ABC, abstractmethod
 from typing import AsyncIterator, Optional
 
-from nodus_channels import Attachment, ChannelInfo, ChannelRegistry, Message
+from nodus_channels import Attachment, ChannelInfo, Message
 from nodus_channels.health import HealthMonitor
 
 logger = logging.getLogger(__name__)
@@ -43,6 +43,12 @@ class BaseChannelAdapter(ABC):
         health_monitor: Optional[HealthMonitor] = None,
         max_reconnect_attempts: int = 5,
     ) -> None:
+        # At least one attempt (#2): with 0, `connect()` used to make none and
+        # return as if it had connected.
+        if max_reconnect_attempts < 1:
+            raise ValueError(
+                f"max_reconnect_attempts must be at least 1, got {max_reconnect_attempts}"
+            )
         self._health = health_monitor or HealthMonitor()
         self._max_reconnect = max_reconnect_attempts
         self._connected = False
@@ -77,8 +83,18 @@ class BaseChannelAdapter(ABC):
     # ── Implemented methods ───────────────────────────────────────────────────
 
     async def connect(self) -> None:
-        """Connect with exponential backoff retry on failure."""
-        for attempt, delay in enumerate(_RECONNECT_BACKOFF[: self._max_reconnect]):
+        """Connect, retrying with backoff; return only once connected.
+
+        Makes exactly ``max_reconnect_attempts`` attempts. Between attempts it
+        waits ``_RECONNECT_BACKOFF[attempt]``, staying at the last delay past the
+        end of the table. If every attempt fails it raises the last error.
+
+        Until #2 it iterated over the backoff table sliced to the attempt count,
+        so with more than five attempts it stopped at five without raising, and
+        with zero it made none, and either way it returned as if connected.
+        """
+        for attempt in range(self._max_reconnect):
+            delay = _RECONNECT_BACKOFF[min(attempt, len(_RECONNECT_BACKOFF) - 1)]
             try:
                 await self._do_connect()
                 self._connected = True
