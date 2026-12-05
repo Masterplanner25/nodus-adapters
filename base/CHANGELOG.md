@@ -7,6 +7,25 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**A call that worked can now fail**: `max_reconnect_attempts=0` raises
+`ValueError` at construction, and a `connect()` that ran out of attempts past
+the fifth now raises instead of returning. So the next release is a minor.
+
+### Fixed
+
+- **#2: `connect()` could return without connecting or raising.** It iterated
+  over the backoff table sliced to `max_reconnect_attempts`: with 0 it made no
+  attempt, and with more than 5 it stopped after five failures without
+  reaching the attempt that raises. Either way it returned normally, and
+  `ConnectionManager.start_all()` reported the channel connected. It now makes
+  exactly `max_reconnect_attempts` attempts (the delay stays at the table's
+  last entry past its end) and raises the last error; fewer than 1 is refused
+  when the adapter is constructed.
+- **`start_all()` and `health_check_all()` ran one adapter at a time**, though
+  both were documented as concurrent, so one adapter retrying through its
+  backoff (up to 96 s at the default) delayed every adapter after it. Both now
+  run the adapters concurrently.
+
 ---
 
 ## [0.1.0] — 2026-05-30

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Optional
 
 from nodus_channels import ChannelRegistry
 
@@ -29,19 +28,26 @@ class ConnectionManager:
     async def start_all(self) -> dict[str, bool]:
         """Connect all registered adapters concurrently.
 
-        Returns a dict of ``{channel_id: success}`` for each adapter.
+        Returns a dict of ``{channel_id: success}`` for each adapter: ``True``
+        only when its ``connect()`` returned, which for a ``BaseChannelAdapter``
+        means it connected.
+
+        It awaited each adapter in turn until #2, so one adapter retrying
+        through its backoff delayed every adapter after it.
         """
         adapters = self._registry.list()
-        results: dict[str, bool] = {}
-        for adapter in adapters:
+
+        async def _one(adapter) -> bool:
             try:
                 await adapter.connect()
-                results[adapter.channel_id] = True
+                return True
             except Exception as exc:
                 logger.error("[ConnectionManager] failed to connect %s: %s",
                              adapter.channel_id, exc)
-                results[adapter.channel_id] = False
-        return results
+                return False
+
+        outcomes = await asyncio.gather(*(_one(a) for a in adapters))
+        return {a.channel_id: ok for a, ok in zip(adapters, outcomes)}
 
     async def stop_all(self) -> None:
         """Disconnect all registered adapters."""
@@ -54,12 +60,14 @@ class ConnectionManager:
                                adapter.channel_id, exc)
 
     async def health_check_all(self) -> dict[str, bool]:
-        """Run health_check() on all adapters.  Returns {channel_id: healthy}."""
+        """Run health_check() on all adapters concurrently.  Returns {channel_id: healthy}."""
         adapters = self._registry.list()
-        results: dict[str, bool] = {}
-        for adapter in adapters:
+
+        async def _one(adapter) -> bool:
             try:
-                results[adapter.channel_id] = await adapter.health_check()
+                return bool(await adapter.health_check())
             except Exception:
-                results[adapter.channel_id] = False
-        return results
+                return False
+
+        outcomes = await asyncio.gather(*(_one(a) for a in adapters))
+        return {a.channel_id: ok for a, ok in zip(adapters, outcomes)}

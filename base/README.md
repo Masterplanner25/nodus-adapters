@@ -63,9 +63,11 @@ class SlackAdapter(BaseChannelAdapter):
 
 ### Reconnect backoff
 
-`connect()` retries up to `max_reconnect_attempts` times (default 5) using
-the backoff schedule `[1, 5, 30, 60, 300]` seconds. Each failure is recorded
-on the `HealthMonitor`. Raises the last exception if all attempts fail.
+`connect()` makes up to `max_reconnect_attempts` attempts (default 5, at least
+1) and waits between them on the backoff schedule `[1, 5, 30, 60, 300]`
+seconds, staying at 300 past the fifth. Each failure is recorded on the
+`HealthMonitor`. It returns only once connected, and raises the last exception
+if every attempt fails.
 
 ### Health recording
 
@@ -89,6 +91,9 @@ results = await manager.start_all()        # {"slack": True, "discord": True}
 health  = await manager.health_check_all() # {"slack": True, "discord": False}
 await manager.stop_all()
 ```
+
+`start_all()` and `health_check_all()` run every adapter concurrently, so one
+adapter retrying through its backoff does not hold up the others.
 
 ---
 
