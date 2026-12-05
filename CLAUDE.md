@@ -37,10 +37,6 @@ repo's `.venv` has `nodus-adapter-base` installed editable from `base/`, with
 only check before merge. Ruff is not configured here and `ruff check .` reports unused
 imports and one E701.
 
-That editable install was made from an earlier `pyproject.toml` that also declared
-`nodus-http` and `nodus-events`, so `pip show nodus-adapter-base` still lists them. The
-metadata is stale; the code it loads is this checkout.
-
 ## `connect()` and `ConnectionManager` (#2, fixed 2026-12-05)
 
 - **`connect()` connects or raises.** It makes exactly `max_reconnect_attempts`
@@ -54,15 +50,12 @@ metadata is stale; the code it loads is this checkout.
   raising. A test that drives it must patch `asyncio.sleep`; the `slept` fixture in
   `base/tests/test_connect_contract.py` does, and records the delays.
 
-## Docs that are wrong today
+## Install names
 
-- `llms.txt` says "v0.1.0 — prepared, not yet published" and `pip install nodus-adapters`;
-  the distribution is `nodus-adapter-base`, on PyPI since 2026-06-09. Its
-  `pip install -e . --no-deps` fails at the root, which has no `pyproject.toml`.
-- `base/CHANGELOG.md` also says "prepared, not yet published", and links
-  `releases/tag/base-v0.1.0`; the tag is `v0.1.0`.
-- `README.md` and `CONTRIBUTING.md` say a new adapter goes in `adapters/<name>/`; no
-  `adapters/` directory exists, and `base/` sits at the root.
+The distribution is `nodus-adapter-base`; `nodus-adapters` is not on PyPI. The root has
+no `pyproject.toml`, so a dev install is `pip install -e base`. A new package goes in its
+own root-level directory beside `base/` (until 2026-12-05 the README and CONTRIBUTING
+said `adapters/<name>/`, which never existed).
 
 ## Version: one place
 
@@ -71,10 +64,9 @@ README's **Status** line (`base/README.md`) and `llms.txt` repeat it in prose.
 
 ## Release
 
-Published on PyPI (`nodus-adapter-base` 0.1.0). Tag `v0.1.0` exists with GitHub release
-"nodus-adapter-base v0.1.0". With one package in the repo, a plain `vX.Y.Z` tag is
-unambiguous; a second package would need prefixed tags, which the CHANGELOG already
-assumes.
+Published on PyPI (`nodus-adapter-base` 0.1.0, 0.2.0). Tags `v0.1.0` and `v0.2.0`
+exist, each with a GitHub release. With one package in the repo, a plain `vX.Y.Z` tag is
+unambiguous; a second package would need prefixed tags.
 
 1. `base/CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] — date`; bump `base/pyproject.toml`,
    the Status line in `base/README.md` and `llms.txt`.

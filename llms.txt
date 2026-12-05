@@ -13,8 +13,8 @@ v0.2.0 — published on PyPI as `nodus-adapter-base`. All GitHub repos aligned a
 ## Install
 
 ```
-pip install nodus-adapters  # once published
-pip install -e . --no-deps  # dev install
+pip install nodus-adapter-base
+pip install -e base --no-deps  # dev install, from the repository root
 ```
 
 ## Ecosystem

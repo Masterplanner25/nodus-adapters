@@ -61,6 +61,13 @@ class SlackAdapter(BaseChannelAdapter):
         return _gen()
 ```
 
+`channel_id`, `info`, `_do_connect`, `_do_send` and `_do_subscribe` are
+abstract. Optional overrides: `_do_health_check()` (default: `True` while
+connected) and `disconnect()`, which by default only marks the adapter
+disconnected; override it to close your transport. The constructor takes
+keyword-only `health_monitor=None` (a fresh `HealthMonitor` if omitted) and
+`max_reconnect_attempts=5`.
+
 ### Reconnect backoff
 
 `connect()` makes up to `max_reconnect_attempts` attempts (default 5, at least
@@ -79,17 +86,33 @@ failure on the adapter's `HealthMonitor`. Access it via `adapter.health_monitor`
 ## ConnectionManager
 
 ```python
-from nodus_channels import ChannelRegistry
+import asyncio
+from nodus_channels import ChannelInfo, ChannelRegistry
 from nodus_adapter_base import ConnectionManager
+
+class DiscordAdapter(SlackAdapter):          # the class above, renamed
+    @property
+    def channel_id(self) -> str:
+        return "discord"
+
+    @property
+    def info(self) -> ChannelInfo:
+        return ChannelInfo(id="discord", display_name="Discord")
+
+    async def _do_health_check(self) -> bool:
+        return False                         # pretend the platform is unreachable
 
 registry = ChannelRegistry()
 registry.register(SlackAdapter())
 registry.register(DiscordAdapter())
 
-manager = ConnectionManager(registry)
-results = await manager.start_all()        # {"slack": True, "discord": True}
-health  = await manager.health_check_all() # {"slack": True, "discord": False}
-await manager.stop_all()
+async def main():
+    manager = ConnectionManager(registry)
+    print(await manager.start_all())         # {'slack': True, 'discord': True}
+    print(await manager.health_check_all())  # {'slack': True, 'discord': False}
+    await manager.stop_all()
+
+asyncio.run(main())
 ```
 
 `start_all()` and `health_check_all()` run every adapter concurrently, so one
