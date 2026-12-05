@@ -7,9 +7,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] — 2026-12-05
+
 **A call that worked can now fail**: `max_reconnect_attempts=0` raises
 `ValueError` at construction, and a `connect()` that ran out of attempts past
-the fifth now raises instead of returning. So the next release is a minor.
+the fifth now raises instead of returning. That is why this is a minor.
 
 ### Fixed
 
@@ -30,7 +34,7 @@ the fifth now raises instead of returning. So the next release is a minor.
 
 ## [0.1.0] — 2026-05-30
 
-Initial release — prepared, not yet published.
+Initial release.
 
 ### Added
 
@@ -52,4 +56,5 @@ Initial release — prepared, not yet published.
 - **Single dependency:** `nodus-channels>=0.1.0` (for `ChannelRegistry`,
   `ChannelInfo`, `Message`, `Attachment`, `HealthMonitor`).
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-adapters/releases/tag/base-v0.1.0
+[0.2.0]: https://github.com/Masterplanner25/nodus-adapters/releases/tag/v0.2.0
+[0.1.0]: https://github.com/Masterplanner25/nodus-adapters/releases/tag/v0.1.0
