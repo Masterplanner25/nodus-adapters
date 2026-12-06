@@ -77,7 +77,7 @@ README's **Status** line (`base/README.md`) and `llms.txt` repeat it in prose.
 
 ## Release
 
-Published on PyPI (`nodus-adapter-base` 0.1.0, 0.2.0). Tags `v0.1.0` and `v0.2.0`
+Published on PyPI (`nodus-adapter-base` 0.1.0, 0.2.0, 0.2.1). Tags `v0.1.0`, `v0.2.0` and `v0.2.1`
 exist, each with a GitHub release. With one package in the repo, a plain `vX.Y.Z` tag is
 unambiguous; a second package would need prefixed tags.
 
