@@ -59,12 +59,23 @@ class SlackAdapter(BaseChannelAdapter):
             ...
             yield message
         return _gen()
+
+    async def _do_disconnect(self) -> None:
+        # optional: close the websocket / API client
+        ...
 ```
 
 `channel_id`, `info`, `_do_connect`, `_do_send` and `_do_subscribe` are
-abstract. Optional overrides: `_do_health_check()` (default: `True` while
-connected) and `disconnect()`, which by default only marks the adapter
-disconnected; override it to close your transport. The constructor takes
+abstract. Optional overrides:
+- `_do_health_check()`: the default returns `True` while connected.
+- `_do_disconnect()`: close your transport here (socket, client, background
+  tasks). The default closes nothing.
+
+`disconnect()` calls `_do_disconnect()` and then marks the adapter
+disconnected, even if the close raised. A failing close is recorded on the
+health monitor and re-raised. Through 0.2.0 there was no hook: `disconnect()`
+only cleared the flag, so an adapter had to override `disconnect()` itself to
+close anything (#6). Adapters that still override it keep working. The constructor takes
 keyword-only `health_monitor=None` (a fresh `HealthMonitor` if omitted) and
 `max_reconnect_attempts=5`.
 
@@ -135,7 +146,7 @@ the package makes two kinds of promise.
 | `_do_send` | `async (content, peer_id, *, thread_id=None, reply_to_id=None, attachments=None) -> str` |
 | `_do_subscribe` | `() -> AsyncIterator[Message]` |
 | `_do_health_check` (optional) | `async () -> bool` |
-| `disconnect` (optional) | `async () -> None`; call `super().disconnect()` to mark the adapter disconnected |
+| `_do_disconnect` (optional) | `async () -> None`; close the transport. Raise to signal a failed close |
 
 **What a subclass relies on:**
 - **Constructor:** the keyword-only arguments `health_monitor` and
@@ -143,14 +154,16 @@ the package makes two kinds of promise.
 - **`connect()`** returns only once connected, or raises the last error.
 - **`send()`** returns the message id, or re-raises.
 - **`health_check()`** never raises.
+- **`disconnect()`** calls `_do_disconnect()`, and always leaves the adapter
+  disconnected.
 - **Recording:** every `connect`, `send` and `health_check` outcome is recorded
-  on `health_monitor`.
+  on `health_monitor`, and so is a failed `disconnect`.
 
 **What counts as breaking:**
 
 | Change | Effect on existing subclasses | Release |
 |---|---|---|
-| New optional hook with a default (e.g. `_do_disconnect`) | None; they inherit the default | Minor |
+| New optional hook with a default (as `_do_disconnect` was, #6) | None; they inherit the default | Minor |
 | New abstract member | They can't be instantiated until they implement it | Breaking |
 | A `_do_*` signature changes, or a member is renamed | They stop matching what the base calls | Breaking |
 | A promise above changes (as 0.2.0 changed `connect()`) | Code relying on the old behaviour misbehaves | Breaking |
