@@ -2,9 +2,12 @@
 
 ## Supported versions
 
+Fixes go into a new release of the latest minor version. They are not backported.
+
 | Package | Version | Supported |
 |---|---|---|
-| nodus-adapter-base | 0.1.x | Yes |
+| nodus-adapter-base | 0.2.x | Yes |
+| nodus-adapter-base | 0.1.x | No: upgrade to 0.2.x (see `base/CHANGELOG.md`) |
 
 ## Reporting a vulnerability
 

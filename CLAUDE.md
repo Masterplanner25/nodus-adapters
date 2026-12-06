@@ -31,11 +31,24 @@ cd C:\dev\nodus-adapters\base
 & "C:/dev/Coding Language/.venv/Scripts/python.exe" -m pytest -q
 ```
 
-Running `python -m pytest -q` from the repo root collects the same tests. The language
-repo's `.venv` has `nodus-adapter-base` installed editable from `base/`, with
-`nodus-channels` and `pytest-asyncio`. **There is no CI in this repo**: a local run is the
-only check before merge. Ruff is not configured here and `ruff check .` reports unused
-imports and one E701.
+Run it from `base/`. From the repo root pytest collects the same tests but does not read
+`base/pyproject.toml`'s `asyncio_mode = "auto"`, so the 5 async tests in
+`test_connect_contract.py` fail there. The language repo's `.venv` has
+`nodus-adapter-base` installed editable from `base/`, with `nodus-channels` (editable,
+`C:\dev\nodus-channels`) and `pytest-asyncio`. Ruff is not configured here and
+`ruff check .` reports unused imports and one E701.
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-06) runs one job, `test`, on every push
+and PR, in `base/`. It runs pytest on Python 3.11, 3.12 and 3.13 (the versions the
+classifiers list; a new classifier needs a matching version in the job). It builds the
+wheel and sdist on 3.11 and runs `twine check`. Then it installs the wheel in a clean
+venv and, from `/tmp`, checks three things: the wheel brings `nodus-channels` from
+PyPI, it ships `py.typed` and `LICENSE`, and a minimal adapter connects. `test` is the
+required status check on `main`, with branches up to date, and the protection applies
+to admins. If the job is renamed, the protection rule has to change with it.
+
+`base/LICENSE` is a copy of the root `LICENSE`: license files must sit inside the
+project directory, and 0.1.0 and 0.2.0 shipped without one. Keep the two identical.
 
 ## `connect()` and `ConnectionManager` (#2, fixed 2026-12-05)
 
