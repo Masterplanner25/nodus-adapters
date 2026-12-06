@@ -23,7 +23,8 @@ class BaseChannelAdapter(ABC):
     - Default ``health_check()`` delegating to ``_do_health_check()``
 
     Subclass this and implement ``_do_connect``, ``_do_send``,
-    ``_do_subscribe``, and optionally ``_do_health_check``.
+    ``_do_subscribe``, and optionally ``_do_health_check`` and
+    ``_do_disconnect`` (close the transport; the default does nothing).
 
     Usage::
 
@@ -115,8 +116,23 @@ class BaseChannelAdapter(ABC):
                     raise
 
     async def disconnect(self) -> None:
-        self._connected = False
-        logger.info("[%s] disconnected", self.channel_id)
+        """Close the transport through ``_do_disconnect``, then mark the adapter
+        disconnected.
+
+        The adapter is marked disconnected even if ``_do_disconnect`` raises; the
+        error is recorded on the health monitor and re-raised, as ``send()``
+        does. Through 0.2.0 there was no hook (#6): this only cleared the flag,
+        so a subclass that implemented the documented hooks never closed its
+        transport.
+        """
+        try:
+            await self._do_disconnect()
+        except Exception as exc:
+            self._health.record_failure(self.channel_id, f"disconnect failed: {exc}")
+            raise
+        finally:
+            self._connected = False
+            logger.info("[%s] disconnected", self.channel_id)
 
     async def send(
         self,
@@ -154,6 +170,13 @@ class BaseChannelAdapter(ABC):
         except Exception as exc:
             self._health.record_failure(self.channel_id, str(exc))
             return False
+
+    async def _do_disconnect(self) -> None:
+        """Override to close the transport (socket, client, background task).
+
+        Default: nothing to close. Not abstract, so adapters written before the
+        hook existed keep working.
+        """
 
     async def _do_health_check(self) -> bool:
         """Override to provide a real health check. Default: True if connected."""

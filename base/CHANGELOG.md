@@ -19,6 +19,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   SPDX expression `"MIT"` rather than the deprecated `{ text = ... }` table.
 - **README: "Compatibility for adapter authors".** Lists what a subclass provides
   and relies on, and which changes to `BaseChannelAdapter` break existing adapters.
+- **`_do_disconnect()` hook (#6).** `disconnect()` now calls it to close the
+  transport, then marks the adapter disconnected even if the close raised. A failing
+  close is recorded on the health monitor and re-raised, as `send()` does. Through
+  0.2.0 `disconnect()` only cleared the flag, so an adapter that implemented the
+  documented hooks reported itself disconnected with its transport still open. The
+  hook isn't abstract (the default closes nothing), and adapters that override
+  `disconnect()` themselves, as claw's do, are unaffected.
 
 ---
 
