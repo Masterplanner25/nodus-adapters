@@ -120,6 +120,48 @@ adapter retrying through its backoff does not hold up the others.
 
 ---
 
+## Compatibility for adapter authors
+
+Concrete adapters subclass `BaseChannelAdapter`; claw's six do. Through them,
+the package makes two kinds of promise.
+
+**What a subclass provides**, and the base class calls:
+
+| Member | Signature |
+|---|---|
+| `channel_id` | property → `str` |
+| `info` | property → `ChannelInfo` |
+| `_do_connect` | `async () -> None`; raise to signal failure |
+| `_do_send` | `async (content, peer_id, *, thread_id=None, reply_to_id=None, attachments=None) -> str` |
+| `_do_subscribe` | `() -> AsyncIterator[Message]` |
+| `_do_health_check` (optional) | `async () -> bool` |
+| `disconnect` (optional) | `async () -> None`; call `super().disconnect()` to mark the adapter disconnected |
+
+**What a subclass relies on:**
+- **Constructor:** the keyword-only arguments `health_monitor` and
+  `max_reconnect_attempts`.
+- **`connect()`** returns only once connected, or raises the last error.
+- **`send()`** returns the message id, or re-raises.
+- **`health_check()`** never raises.
+- **Recording:** every `connect`, `send` and `health_check` outcome is recorded
+  on `health_monitor`.
+
+**What counts as breaking:**
+
+| Change | Effect on existing subclasses | Release |
+|---|---|---|
+| New optional hook with a default (e.g. `_do_disconnect`) | None; they inherit the default | Minor |
+| New abstract member | They can't be instantiated until they implement it | Breaking |
+| A `_do_*` signature changes, or a member is renamed | They stop matching what the base calls | Breaking |
+| A promise above changes (as 0.2.0 changed `connect()`) | Code relying on the old behaviour misbehaves | Breaking |
+
+Before 1.0, a breaking change takes a minor release (0.x → 0.x+1). Its
+CHANGELOG entry opens by saying what can break, as 0.2.0's does. Check claw's
+adapters (`claw_discord`, `claw_slack`, ...) against any such change before
+releasing it.
+
+---
+
 ## Development
 
 ```bash

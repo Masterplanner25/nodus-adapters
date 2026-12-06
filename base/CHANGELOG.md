@@ -7,6 +7,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **The license file ships in the wheel and sdist.** `LICENSE` sat at the repository
+  root, outside the package directory, so 0.1.0 and 0.2.0 were published without
+  it. `base/LICENSE` is a copy, listed in `license-files`.
+- **`py.typed`.** The package already had type hints, but without this marker mypy
+  and other type checkers ignored them in an installed copy.
+- **PyPI metadata.** Adds classifiers (Python 3.11–3.13, `Framework :: AsyncIO`,
+  `Typing :: Typed`), keywords, and Changelog and Issues links. `license` is now the
+  SPDX expression `"MIT"` rather than the deprecated `{ text = ... }` table.
+- **README: "Compatibility for adapter authors".** Lists what a subclass provides
+  and relies on, and which changes to `BaseChannelAdapter` break existing adapters.
+
 ---
 
 ## [0.2.0] — 2026-12-05

@@ -7,9 +7,27 @@ name = "nodus-adapter-base"
 version = "0.2.0"
 description = "Abstract base for nodus channel adapters: reconnect loop, health recording, connection manager"
 authors = [{ name = "Shawn Knight" }]
-license = { text = "MIT" }
+license = "MIT"
+# A copy of the repository's LICENSE: license files must sit inside the project
+# directory, and through 0.2.0 the distributions shipped without one.
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
+keywords = ["nodus", "channels", "adapter", "reconnect", "backoff", "health", "asyncio"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 dependencies = ["nodus-channels>=0.1.0"]
 
 [project.optional-dependencies]
@@ -18,10 +36,15 @@ dev = ["pytest>=8.0", "pytest-asyncio>=0.21"]
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-adapters"
 Repository = "https://github.com/Masterplanner25/nodus-adapters"
+Changelog = "https://github.com/Masterplanner25/nodus-adapters/blob/main/base/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-adapters/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nodus_adapter_base*"]
+
+[tool.setuptools.package-data]
+nodus_adapter_base = ["py.typed"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
