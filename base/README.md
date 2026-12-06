@@ -6,7 +6,7 @@ Provides the reconnect loop, health recording, and connection management
 so concrete adapters (Slack, Discord, webhook, etc.) only implement the
 three transport-specific methods.
 
-> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-adapter-base/).
+> **Status:** v0.2.1 — published on [PyPI](https://pypi.org/project/nodus-adapter-base/).
 
 ---
 
@@ -163,12 +163,14 @@ the package makes two kinds of promise.
 
 | Change | Effect on existing subclasses | Release |
 |---|---|---|
-| New optional hook with a default (as `_do_disconnect` was, #6) | None; they inherit the default | Minor |
+| New optional hook with a default (as `_do_disconnect` was, #6) | None; they inherit the default | Compatible |
 | New abstract member | They can't be instantiated until they implement it | Breaking |
 | A `_do_*` signature changes, or a member is renamed | They stop matching what the base calls | Breaking |
 | A promise above changes (as 0.2.0 changed `connect()`) | Code relying on the old behaviour misbehaves | Breaking |
 
-Before 1.0, a breaking change takes a minor release (0.x → 0.x+1). Its
+Before 1.0, a compatible change takes a patch release (0.x.y → 0.x.y+1), as
+`_do_disconnect` did in 0.2.1, and a breaking change takes a minor release
+(0.x → 0.x+1). A breaking change's
 CHANGELOG entry opens by saying what can break, as 0.2.0's does. Check claw's
 adapters (`claw_discord`, `claw_slack`, ...) against any such change before
 releasing it.
