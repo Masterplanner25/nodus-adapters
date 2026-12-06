@@ -42,7 +42,10 @@ Initial release.
   `connect()` with exponential backoff (`[1, 5, 30, 60, 300]` seconds,
   configurable `max_reconnect_attempts`). Health recording via `HealthMonitor`
   on every connect, send, and health-check call. Abstract interface:
-  `_do_connect`, `_do_send`, `_do_subscribe`, `_do_health_check`.
+  `channel_id`, `info`, `_do_connect`, `_do_send`, `_do_subscribe`;
+  `_do_health_check` is an optional override (default: connected or not).
+  *(Corrected 2026-12-05 against the v0.1.0 tag, where `_do_health_check` was
+  never abstract.)*
   Concrete `send()`, `subscribe()`, `disconnect()`, `health_check()`.
 
 - **ConnectionManager** — orchestrates a `ChannelRegistry` of adapters.

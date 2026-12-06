@@ -10,7 +10,8 @@ pytest tests/ -q
 
 ## Adding a new adapter package
 
-1. Create `adapters/<name>/` with `pyproject.toml`, `nodus_adapter_<name>/`, and `tests/`
+1. Create `<name>/` at the repository root, beside `base/`, with `pyproject.toml`,
+   `nodus_adapter_<name>/`, and `tests/`
 2. Extend `BaseChannelAdapter` from `nodus-adapter-base`
 3. Add the new package to the table in the root `README.md`
 4. Ensure `pytest tests/ -q` passes before opening a PR
